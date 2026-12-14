@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Ritm — Asistent de lucru</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--text:#f4f7fb;--muted:#9aabc2;--blue:#5799f5;--green:#42c982;--purple:#b99af7;--line:#26364d;--amber:#f2bd61}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:linear-gradient(180deg,#0d1728,#0b1220 40%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;color:var(--text);background:var(--panel2);border-radius:13px;padding:12px 14px;font-weight:650}button:active{transform:scale(.98)}button.primary{background:var(--blue);color:#071326}button.good{background:var(--green);color:#062217}button.danger{background:#522b35;color:#ffdce1}button.ghost{background:transparent;border:1px solid var(--line)}button.small{padding:8px 10px;font-size:13px;border-radius:10px}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 12px;max-width:760px;margin:auto;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:23px;font-weight:850;letter-spacing:-.7px}.brand span{color:var(--blue)}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+main{max-width:760px;margin:auto;padding:8px 15px 24px}.page{display:none}.page.active{display:block}
+h1{font-size:25px;letter-spacing:-.6px;margin:10px 0 5px}h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px;color:#dfe9f7}
+.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}.card{background:rgba(19,30,48,.96);border:1px solid var(--line);border-radius:19px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #0002}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.row.wrap{flex-wrap:wrap}.stack{display:grid;gap:10px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:var(--panel2);padding:13px;border-radius:14px}.metric strong{display:block;font-size:23px;margin-top:3px}.pill{display:inline-flex;align-items:center;gap:5px;border-radius:30px;padding:6px 9px;font-size:11px;font-weight:750;background:#25364e;color:#c7d7ed}.pill.blue{background:#1d3d66;color:#9fc8ff}.pill.green{background:#173f32;color:#9af0c0}.pill.purple{background:#382b56;color:#d6c3ff}.pill.amber{background:#49391e;color:#ffdc94}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#0d1727;color:var(--text);border-radius:12px;padding:12px;outline:none}textarea{min-height:150px;resize:vertical;line-height:1.45}label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}.field{margin:10px 0}.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow>*{flex:1}
+.progress{height:9px;border-radius:99px;background:#26364d;overflow:hidden;margin:8px 0}.progress>i{height:100%;display:block;border-radius:99px;background:var(--blue)}.progress.green>i{background:var(--green)}.progress.purple>i{background:var(--purple)}
+.nav{position:fixed;bottom:0;left:0;right:0;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#0c1524f2;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:5;backdrop-filter:blur(16px)}.nav button{background:transparent;color:var(--muted);padding:8px 3px;font-size:11px}.nav button b{display:block;font-size:19px;margin-bottom:3px}.nav button.active{color:var(--blue)}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;margin:10px 0}.weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.weekdays div{text-align:center;color:var(--muted);font-size:11px;padding:5px 0}.day{min-height:67px;padding:6px 2px;border-radius:11px;background:#152237;border:1px solid transparent;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}.day .num{font-weight:800}.day .shift{font-size:9px;font-weight:750;line-height:1.1}.day.work{background:#193456;border-color:#2a5689}.day.off{background:#173b30;border-color:#245a45}.day.selected{outline:2px solid white}.day.today{border-color:var(--amber)}.day.empty{background:transparent}.day .ot{font-size:9px;color:#ffda8a;font-weight:800}
+.taskbox{border:1px solid var(--line);background:#101b2c;border-radius:15px;padding:14px}.timer{font-size:49px;letter-spacing:-2px;font-weight:850;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0}.activity{font-size:22px;font-weight:850;text-align:center}.tabs{display:flex;gap:7px;overflow:auto;padding-bottom:3px}.tabs button{white-space:nowrap}.tabs button.selected{background:var(--blue);color:#071326}
+.listitem{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);gap:10px}.listitem:last-child{border-bottom:0}
+.notice{padding:11px 12px;background:#192b42;border-radius:12px;color:#c5d6ec;font-size:12px;line-height:1.45}.hidden{display:none!important}.center{text-align:center}
+</style>
+</head>
+<body>
+<header><div><div class="brand">ritm<span>.</span></div><div class="sub">Asistentul tău de lucru</div></div><div class="pill blue" id="headerDate">Astăzi</div></header>
+<main>
+<section class="page active" id="home">
+  <div class="row"><div><h1 id="greeting">Bună!</h1><div class="muted" id="todayShift">Pregătește-ți ziua de lucru.</div></div><span class="pill" id="dayBadge">NECONFIGURAT</span></div>
+  <div class="card">
+    <h2>Configurează ziua</h2>
+    <div class="field"><label>Tipul zilei</label><div class="tabs" id="dayTypes"><button class="selected" data-type="chat">Chat</button><button data-type="chatmail">Chat + e-mail</button><button data-type="docs">Doar documente</button></div></div>
+    <div id="chatOptions">
+      <div class="field"><label>Volum estimat de chat</label><select id="volume"><option value="mare">Mare — prioritate chat</option><option value="mediu" selected>Mediu — ritm echilibrat</option><option value="mic">Mic — mai mult e-mail</option></select></div>
+      <div class="field"><label>Target combinat chat + e-mail</label><select id="chatTarget"><option value="150">150 — minim</option><option value="175" selected>175 — recomandat</option><option value="200">200 — ambițios</option></select></div>
+      <div class="field" id="emailMixField"><label>Distribuție orientativă</label><select id="emailMix"><option value="chat">Prioritate chat; e-mail doar dacă este nevoie</option><option value="balanced">Împărțire aproximativ egală</option><option value="email">Prioritate e-mail</option></select></div>
+    </div>
+    <div class="notice" id="targetHint">Obiectiv: 175 operațiuni cumulate. Chat-ul rămâne prioritar.</div>
+    <div class="btnrow" style="margin-top:12px"><button class="primary" id="buildPlan">Generează planul zilei</button></div>
+  </div>
+  <div class="card">
+    <div class="row"><h2>Focus acum</h2><span class="pill blue" id="focusStatus">Gata de pornire</span></div>
+    <div class="activity" id="currentActivity">Alege-ți ziua</div><div class="timer" id="timer">20:00</div>
+    <div class="progress"><i id="timerProgress" style="width:0%"></i></div>
+    <div class="center tiny" id="nextTask">Generează un plan pentru a începe.</div>
+    <div class="btnrow" style="margin-top:14px"><button class="primary" id="startTimer">Pornește</button><button id="pauseTimer">Pauză</button><button class="good" id="finishTask">Am terminat</button></div>
+    <div class="btnrow" style="margin-top:8px"><button class="ghost small" id="skipTask">Sari peste</button><button class="ghost small" id="resetTimer">Resetează cronometrul</button></div>
+  </div>
+  <div class="card">
+    <div class="row"><h2>Progresul zilei</h2><span class="pill green" id="overallPct">0%</span></div>
+    <div class="grid2"><div class="metric"><span class="tiny">Timp productiv</span><strong id="workedTime">00:00</strong></div><div class="metric"><span class="tiny">Timp rămas</span><strong id="remainingTime">07:00</strong></div></div>
+    <div id="targetProgress" style="margin-top:14px"><div class="tiny">Configurează ziua pentru a vedea targetul.</div></div>
+    <div class="field"><label id="countLabel">Adaugă operațiuni finalizate</label><div class="row"><input id="countInput" type="number" min="0" inputmode="numeric" placeholder="Număr" style="flex:1"><button class="primary" id="addCount">Adaugă</button></div></div>
+  </div>
+</section>
+<section class="page" id="calendar">
+  <div class="row"><div><h1>Calendar</h1><div class="muted">Turele și zilele libere</div></div><button class="primary small" id="importOpen">＋ Import</button></div>
+  <div class="card">
+    <div class="calendar-head"><button class="small" id="prevMonth">‹</button><h2 id="monthTitle" style="margin:0">Decembrie 2026</h2><button class="small" id="nextMonth">›</button></div>
+    <div class="weekdays"><div>L</div><div>Ma</div><div>Mi</div><div>J</div><div>V</div><div>S</div><div>D</div></div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+    <div class="row wrap tiny" style="margin-top:10px"><span><span style="color:#75b5ff">■</span> Tură</span><span><span style="color:#62dfa0">■</span> Liber</span><span style="color:#ffda8a">● Ore suplimentare</span></div>
+  </div>
+  <div class="card" id="selectedDayCard"><h2>Selectează o zi</h2><div class="muted tiny">Apasă pe o zi din calendar pentru detalii și modificări.</div></div>
+  <div class="card">
+    <h2>Adaugă sau modifică o zi</h2>
+    <div class="field"><label>Data</label><input id="shiftDate" type="date"></div>
+    <div class="field"><label>Tipul zilei</label><select id="shiftKind"><option value="work">Zi de muncă</option><option value="off">Liber</option></select></div>
+    <div class="grid2" id="shiftTimes"><div class="field"><label>Început</label><input id="shiftStart" type="time" value="08:00"></div><div class="field"><label>Sfârșit</label><input id="shiftEnd" type="time" value="16:00"></div></div>
+    <div class="field"><label>Ore suplimentare în această zi</label><input id="shiftOT" type="number" min="0" max="24" step="0.5" inputmode="decimal" placeholder="Ex. 2 sau 1.5"><div class="tiny" style="margin-top:5px">Introdu numărul de ore suplimentare efectuate în ziua selectată. Se păstrează separat de intervalul normal al turei.</div></div>
+    <div class="field"><label>Notă (opțional)</label><input id="shiftNote" placeholder="Ex. schimb de tură, Crăciun..."></div>
+    <div class="btnrow"><button class="primary" id="saveShift">Salvează ziua</button><button class="danger" id="deleteShift">Șterge</button></div>
+  </div>
+  <div class="card" id="importCard">
+    <h2>Importă programul lunar</h2><div class="tiny muted">Lipește mesajul cu turele, inclusiv formatul „LIBER” și intervalele orare. Importul completează datele detectate și păstrează modificările deja existente pentru datele care nu apar în text.</div>
+    <div class="field"><label>Programul primit</label><textarea id="importText" placeholder="Săptămâna 1–7 Ianuarie&#10;• Luni, 4 ian: 08:00 – 16:00&#10;• Marți, 5 ian: LIBER"></textarea></div>
+    <div class="field"><label>Anul programului (dacă nu este menționat în text)</label><input id="importYear" type="number" value="2027" min="2024" max="2040"></div>
+    <div class="btnrow"><button class="primary" id="parseImport">Previzualizează importul</button></div><div id="importPreview" class="tiny" style="margin-top:10px"></div>
+    <div class="btnrow hidden" id="confirmImportRow"><button class="good" id="confirmImport">Confirmă și salvează</button></div>
+  </div>
+</section>
+<section class="page" id="stats">
+  <h1>Statistici</h1><div class="muted">Rezultatele înregistrate pe zile</div>
+  <div class="grid2 card"><div class="metric"><span class="tiny">Zile programate</span><strong id="statDays">0</strong></div><div class="metric"><span class="tiny">Operațiuni realizate</span><strong id="statOps">0</strong></div><div class="metric"><span class="tiny">Minute productive</span><strong id="statMinutes">0</strong></div><div class="metric"><span class="tiny">Pauze înregistrate</span><strong id="statBreaks">0</strong></div><div class="metric" style="grid-column:1/-1"><span class="tiny">Total ore suplimentare planificate</span><strong id="statOT">0 h</strong></div></div>
+  <div class="card"><h2>Istoric recent</h2><div id="history"><div class="tiny muted">Încă nu există zile înregistrate.</div></div></div>
+  <div class="card"><h2>Setări și date</h2><div class="notice">Datele se salvează local în browserul acestui iPhone. Nu se sincronizează automat cu alte dispozitive.</div><div class="btnrow" style="margin-top:12px"><button class="ghost" id="exportData">Exportă datele</button><button class="danger" id="clearData">Resetează aplicația</button></div></div>
+</section>
+<section class="page" id="breaks">
+  <h1>Pauze</h1><div class="muted">O oră pauză principală și pauze scurte pe care le poți urmări separat.</div>
+  <div class="card"><div class="row"><h2>Pauza principală</h2><span class="pill amber">60 min</span></div><div class="timer" id="breakTimer">60:00</div><div class="btnrow"><button class="primary" id="mainBreak">Pornește 60 min</button><button id="stopBreak">Oprește</button></div></div>
+  <div class="card"><h2>Pauză scurtă</h2><div class="grid2"><button class="good" data-break="15">15 minute</button><button class="good" data-break="20">20 minute</button></div><div class="timer" id="shortBreakTimer">15:00</div><div class="row"><span class="tiny" id="breakStatus">Alege durata pauzei.</span><button class="small" id="endShortBreak">Încheie</button></div></div>
+  <div class="card"><div class="row"><h2>Evidența pauzelor</h2><span class="pill" id="breakTotal">0 min</span></div><div id="breakLog" class="tiny muted">Nicio pauză înregistrată astăzi.</div></div>
+  <div class="notice">Pauzele scurte sunt urmărite separat. Poți decide dacă le incluzi în timpul turei sau dacă trebuie recuperate, conform regulilor de la locul de muncă.</div>
+</section>
+</main>
+<nav class="nav"><button class="active" data-page="home"><b>◉</b>Focus</button><button data-page="calendar"><b>▦</b>Calendar</button><button data-page="breaks"><b>Ⅱ</b>Pauze</button><button data-page="stats"><b>▤</b>Statistici</button></nav>
+<script>
+const $=id=>document.getElementById(id);
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const pad=n=>String(n).padStart(2,'0'), fmtMin=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
+const monthNames=['Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'];
+const months={'ian':0,'feb':1,'mar':2,'apr':3,'mai':4,'iun':5,'iul':6,'aug':7,'sep':8,'sept':8,'oct':9,'noi':10,'nov':10,'dec':11};
+const weekdays={'luni':1,'marți':2,'marti':2,'miercuri':3,'joi':4,'vineri':5,'sâmbătă':6,'sambata':6,'duminică':0,'duminica':0};
+let data={shifts:{},days:{},history:[]};
+try{data=Object.assign(data,JSON.parse(localStorage.getItem('ritmData')||'{}'))}catch(e){}
+const initialSchedule = {
+ "2026-12-07":{kind:"work",start:"16:00",end:"00:00",overtime:0,note:""},
+ "2026-12-08":{kind:"work",start:"16:00",end:"00:00",overtime:0,note:""},
+ "2026-12-09":{kind:"work",start:"16:00",end:"00:00",overtime:0,note:""},
+ "2026-12-10":{kind:"work",start:"16:00",end:"00:00",overtime:0,note:""},
+ "2026-12-11":{kind:"work",start:"16:00",end:"00:00",overtime:0,note:""},
+ "2026-12-12":{kind:"off",start:"",end:"",overtime:0,note:""},
+ "2026-12-13":{kind:"off",start:"",end:"",overtime:0,note:""},
+ "2026-12-14":{kind:"off",start:"",end:"",overtime:0,note:""},
+ "2026-12-15":{kind:"off",start:"",end:"",overtime:0,note:""},
+ "2026-12-16":{kind:"work",start:"08:00",end:"16:00",overtime:0,note:""},
+ "2026-12-17":{kind:"work",start:"08:00",end:"16:00",overtime:0,note:""},
+ "2026-12-18":{kind:"work",start:"08:00",end:"16:00",overtime:0,note:""},
+ "2026-12-19":{kind:"work",start:"08:00",end:"16:00",overtime:0,note:""},
+ "2026-12-20":{kind:"work",start:"08:00",end:"16:00",overtime:0,note:""},
+ "2026-12-21":{kind:"off",start:"",end:"",overtime:0,note:""},
+ "2026-12-22":{kind:"off",start:"",end:"",overtime:0,note:""},
+ "2026-12-23":{kind:"work",start:"16:00",end:"00:00",overtime:0,note:""},
+ "2026-12-24":{kind:"work",start:"16:00",end:"00:00",overtime:0,note:""},
+ "2026-12-25":{kind:"work",start:"16:00",end:"00:00",overtime:0,note:"Crăciun"},
+ "2026-12-26":{kind:"work",start:"16:00",end:"00:00",overtime:0,note:"Crăciun"},
+ "2026-12-27":{kind:"work",start:"16:00",end:"00:00",overtime:0,note:""},
+ "2026-12-28":{kind:"work",start:"16:00",end:"00:00",overtime:0,note:""},
+ "2026-12-29":{kind:"off",start:"",end:"",overtime:0,note:""},
+ "2026-12-30":{kind:"off",start:"",end:"",overtime:0,note:""},
+ "2026-12-31":{kind:"work",start:"16:00",end:"00:00",overtime:0,note:"Revelion"},
+ "2027-01-01":{kind:"work",start:"16:00",end:"00:00",overtime:0,note:"Anul Nou"},
+ "2027-01-02":{kind:"work",start:"16:00",end:"00:00",overtime:0,note:""},
+ "2027-01-03":{kind:"work",start:"16:00",end:"00:00",overtime:0,note:""}
+};
+for (const [date, shift] of Object.entries(initialSchedule)) if (!data.shifts[date]) data.shifts[date] = shift;
+localStorage.setItem('ritmData', JSON.stringify(data));
+const save=()=>localStorage.setItem('ritmData',JSON.stringify(data));
+let viewDate=new Date(2026,11,1), selectedDate=todayISO(), currentType='chat', plan=[],planIndex=0,timerSeconds=1200,timerTotal=1200,timerInterval=null,workedSeconds=0,breakInterval=null,breakRemain=0,shortRemain=900,breakStarted=0,breakKind='';
+let pendingImport=[];
+function shiftFor(date){return data.shifts[date]||null}
+function dayRecord(date){if(!data.days[date])data.days[date]={counts:{chat:0,email:0,docs:0},worked:0,breaks:[],type:null,target:0};return data.days[date]}
+function persistDay(){save();renderProgress();renderStats()}
+function getShiftLabel(s){return !s?'Nesetat':s.kind==='off'?'LIBER':`${s.start}–${s.end}`}
+function setPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===name));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));if(name==='calendar')renderCalendar();if(name==='stats')renderStats()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
+function setType(t){currentType=t;document.querySelectorAll('#dayTypes button').forEach(b=>b.classList.toggle('selected',b.dataset.type===t));$('chatOptions').classList.toggle('hidden',t==='docs');$('targetHint').textContent=t==='docs'?'Obiectiv: 400 documente în această zi, exclusiv documente.':`Obiectiv: ${$('chatTarget').value} operațiuni cumulate. Chat-ul rămâne prioritar.`}
+document.querySelectorAll('#dayTypes button').forEach(b=>b.onclick=()=>setType(b.dataset.type));
+$('chatTarget').onchange=()=>setType(currentType);
+function makePlan(){
+ const shift=shiftFor(selectedDate);const start=shift?.kind==='work'?shift.start:'08:00';const end=shift?.kind==='work'?shift.end:'16:00';
+ let total=420; // 7 productive hours, independent of scheduled clock span
+ const blocks=[];
+ if(currentType==='docs'){for(let i=0;i<7;i++)blocks.push({name:'DOCUMENTE',mins:60,kind:'docs'});}
+ else {
+  const target=+$('chatTarget').value,vol=$('volume').value,mix=$('emailMix').value;
+  let chatRatio=mix==='email'?.35:mix==='balanced'?.55:vol==='mare'?.85:vol==='mic'?.45:.7;
+  if(currentType==='chat')chatRatio=1;
+  let chatMins=Math.round(total*chatRatio/5)*5,emailMins=total-chatMins;
+  while(chatMins>0){const n=Math.min(chatMins,vol==='mare'?30:25);blocks.push({name:'CHAT',mins:n,kind:'chat'});chatMins-=n;if(emailMins>0){const e=Math.min(emailMins,15);blocks.push({name:'E-MAIL',mins:e,kind:'email'});emailMins-=e;}}
+  while(emailMins>0){const e=Math.min(emailMins,20);blocks.push({name:'E-MAIL',mins:e,kind:'email'});emailMins-=e;}
+ }
+ plan=blocks;planIndex=0;loadTask();const r=dayRecord(selectedDate);r.type=currentType;r.target=currentType==='docs'?400:+$('chatTarget').value;r.volume=$('volume').value;save();$('dayBadge').textContent=currentType==='docs'?'DOCUMENTE':currentType==='chatmail'?'CHAT + E-MAIL':'CHAT';$('todayShift').textContent=`${selectedDate} · ${getShiftLabel(shift)}`;renderProgress();
+}
+function loadTask(){if(!plan.length){$('currentActivity').textContent='Alege-ți ziua';return}if(planIndex>=plan.length)planIndex=0;const p=plan[planIndex];timerTotal=p.mins*60;timerSeconds=timerTotal;clearInterval(timerInterval);timerInterval=null;$('currentActivity').textContent=p.name;$('timer').textContent=fmtMin(Math.ceil(timerSeconds/60));$('focusStatus').textContent='Gata de pornire';$('nextTask').textContent=`Bloc ${planIndex+1} din ${plan.length} · ${p.mins} minute`;updateTimerUI()}
+function updateTimerUI(){ $('timer').textContent=`${pad(Math.floor(timerSeconds/60))}:${pad(timerSeconds%60)}`;$('timerProgress').style.width=`${Math.max(0,100*(1-timerSeconds/timerTotal))}%`;}
+$('buildPlan').onclick=makePlan;
+$('startTimer').onclick=()=>{if(!plan.length)makePlan();if(timerInterval)return;$('focusStatus').textContent='În desfășurare';timerInterval=setInterval(()=>{if(timerSeconds>0){timerSeconds--;workedSeconds++;dayRecord(selectedDate).worked=(dayRecord(selectedDate).worked||0)+1;updateTimerUI();if(workedSeconds%60===0)persistDay()}else{clearInterval(timerInterval);timerInterval=null;$('focusStatus').textContent='Timp încheiat';if(navigator.vibrate)navigator.vibrate([200,100,200]);}},1000)};
+$('pauseTimer').onclick=()=>{clearInterval(timerInterval);timerInterval=null;$('focusStatus').textContent='În pauză'};
+$('finishTask').onclick=()=>{clearInterval(timerInterval);timerInterval=null;if(plan.length){const p=plan[planIndex];if(p.kind==='docs'){}planIndex++;if(planIndex>=plan.length)planIndex=0;loadTask()}};
+$('skipTask').onclick=()=>{$('finishTask').click()};
+$('resetTimer').onclick=()=>{clearInterval(timerInterval);timerInterval=null;loadTask()};
+$('addCount').onclick=()=>{const n=Math.max(0,parseInt($('countInput').value||'0',10));if(!n)return;const r=dayRecord(selectedDate);const k=currentType==='docs'?'docs':(document.querySelector('#currentActivity').textContent==='E-MAIL'?'email':'chat');r.counts[k]=(r.counts[k]||0)+n;$('countInput').value='';persistDay()};
+function renderProgress(){const r=dayRecord(selectedDate);const docs=r.counts.docs||0,chat=r.counts.chat||0,email=r.counts.email||0,target=r.target|| (r.type==='docs'?400:175),done=r.type==='docs'?docs:chat+email,pct=Math.min(100,Math.round(done/target*100));$('overallPct').textContent=pct+'%';$('workedTime').textContent=fmtMin(Math.floor((r.worked||0)/60));$('remainingTime').textContent=fmtMin(Math.max(0,420-Math.floor((r.worked||0)/60)));$('targetProgress').innerHTML=r.type?`<div class="row"><b>${r.type==='docs'?'Documente':'Chat + e-mail'}</b><b>${done} / ${target}</b></div><div class="progress ${r.type==='docs'?'green':''}"><i style="width:${pct}%"></i></div><div class="tiny">${Math.max(0,target-done)} operațiuni rămase</div>`:'<div class="tiny">Generează planul zilei pentru a activa targetul.</div>'; $('countLabel').textContent=r.type==='docs'?'Adaugă documente finalizate':'Adaugă operațiuni finalizate (în funcție de activitatea curentă)'}
+function renderCalendar(){
+ const y=viewDate.getFullYear(),m=viewDate.getMonth();$('monthTitle').textContent=monthNames[m]+' '+y;const first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();let h='';
+ for(let i=0;i<first;i++)h+='<div class="day empty"></div>';
+ for(let d=1;d<=days;d++){const iso=`${y}-${pad(m+1)}-${pad(d)}`,s=shiftFor(iso),holiday=s?.note?.toLowerCase().includes('crăciun')||s?.note?.toLowerCase().includes('revelion')||s?.note?.toLowerCase().includes('anul nou');h+=`<button class="day ${s?.kind==='off'?'off':s?.kind==='work'?'work':''} ${iso===selectedDate?'selected':''} ${iso===todayISO()?'today':''} ${holiday?'holiday':''}" data-date="${iso}"><span class="num">${d}</span><span class="shift">${s?(s.kind==='off'?'LIBER':s.start+'–'+s.end):''}</span>${s?.overtime?`<span class="ot">+${s.overtime}h OT</span>`:''}</button>`}
+ $('calendarGrid').innerHTML=h;document.querySelectorAll('.day[data-date]').forEach(b=>b.onclick=()=>selectDate(b.dataset.date));
+}
+function selectDate(iso){selectedDate=iso;$('shiftDate').value=iso;const s=shiftFor(iso);$('shiftKind').value=s?.kind||'work';$('shiftStart').value=s?.start||'08:00';$('shiftEnd').value=s?.end||'16:00';$('shiftOT').value=s?.overtime||'';$('shiftNote').value=s?.note||'';$('shiftTimes').classList.toggle('hidden',$('shiftKind').value==='off');$('selectedDayCard').innerHTML=`<h2>${new Date(iso+'T12:00:00').toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h2><div class="row wrap"><span class="pill ${s?.kind==='off'?'green':'blue'}">${getShiftLabel(s)}</span>${s?.overtime?`<span class="pill amber">+${s.overtime} ore suplimentare</span>`:''}</div><div class="tiny" style="margin-top:8px">${s?.note||'Fără notițe.'}</div><div class="tiny" style="margin-top:5px">Apasă „Salvează ziua” pentru a modifica programul sau orele suplimentare.</div>`;renderCalendar();renderProgress()}
+$('prevMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCalendar()};
+$('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCalendar()};
+$('shiftDate').onchange=()=>selectDate($('shiftDate').value);
+$('shiftKind').onchange=()=> $('shiftTimes').classList.toggle('hidden',$('shiftKind').value==='off');
+$('saveShift').onclick=()=>{const d=$('shiftDate').value;if(!d)return alert('Alege data.');const kind=$('shiftKind').value;data.shifts[d]={kind,start:kind==='work'?$('shiftStart').value:'',end:kind==='work'?$('shiftEnd').value:'',overtime:Math.max(0,Math.min(24,parseFloat($('shiftOT').value)||0)),note:$('shiftNote').value.trim()};save();selectedDate=d;viewDate=new Date(d+'T12:00:00');selectDate(d);renderStats();alert('Ziua a fost salvată.')};
+$('deleteShift').onclick=()=>{const d=$('shiftDate').value;if(d&&confirm('Ștergi programul acestei zile?')){delete data.shifts[d];save();selectDate(d);renderStats()}};
+const monthRegex=/\b(ian(?:uarie)?|feb(?:ruarie)?|mar(?:tie)?|apr(?:ilie)?|mai|iun(?:ie)?|iul(?:ie)?|aug(?:ust)?|sep(?:tembrie)?|sept(?:embrie)?|oct(?:ombrie)?|noi(?:embrie)?|nov(?:embrie)?|dec(?:embrie)?)\b/i;
+function parseSchedule(text,defaultYear){
+ const lines=text.split(/\n/).map(x=>x.trim()).filter(Boolean),out=[];let currentYear=defaultYear,currentMonth=null;
+ for(const line of lines){
+  const lower=line.toLowerCase();const mm=lower.match(monthRegex);if(mm)currentMonth=months[mm[1].slice(0,3)]??months[mm[1].slice(0,4)];
+  let dateMatch=lower.match(/(?:luni|marți|marti|miercuri|joi|vineri|sâmbătă|sambata|duminică|duminica)?\s*,?\s*(\d{1,2})\s*(ian|feb|mar|apr|mai|iun|iul|aug|sep|sept|oct|noi|nov|dec)?/i);
+  if(!dateMatch)continue;
+  const day=+dateMatch[1];if(day<1||day>31)continue;
+  let mon=dateMatch[2]?months[dateMatch[2].toLowerCase()]:currentMonth;if(mon===undefined||mon===null)continue;
+  const yrm=lower.match(/\b(20\d{2})\b/);if(yrm)currentYear=+yrm[1];
+  const iso=`${currentYear}-${pad(mon+1)}-${pad(day)}`;
+  const off=/\bliber\b/i.test(line),time=line.match(/(\d{1,2}:\d{2})\s*[-–—]\s*(\d{1,2}:\d{2})/);
+  if(off)out.push({date:iso,kind:'off',start:'',end:'',overtime:0,note:''});
+  else if(time)out.push({date:iso,kind:'work',start:time[1],end:time[2],overtime:0,note:/crăciun|revelion|anul nou/i.test(line)?(line.match(/crăciun|revelion|anul nou/i)||[])[0]:' '});
+ }
+ return out;
+}
+$('importOpen').onclick=()=>{setPage('calendar');$('importText').focus();$('importCard').scrollIntoView({behavior:'smooth'})};
+$('parseImport').onclick=()=>{pendingImport=parseSchedule($('importText').value,parseInt($('importYear').value)||2027);$('importPreview').innerHTML=pendingImport.length?`Am identificat <b>${pendingImport.length} zile</b>:<br>`+pendingImport.map(x=>`${x.date}: ${x.kind==='off'?'LIBER':x.start+'–'+x.end}`).join('<br>'):'Nu am identificat ture. Verifică formatul datelor și lunile.';$('confirmImportRow').classList.toggle('hidden',!pendingImport.length)};
+$('confirmImport').onclick=()=>{pendingImport.forEach(s=>data.shifts[s.date]=s);save();$('importPreview').textContent=`Program salvat: ${pendingImport.length} zile.`;$('confirmImportRow').classList.add('hidden');renderCalendar();renderStats();};
+function renderStats(){const shifts=Object.values(data.shifts),days=Object.values(data.days);$('statDays').textContent=shifts.filter(s=>s.kind==='work').length;$('statOps').textContent=days.reduce((a,r)=>a+(r.counts?.chat||0)+(r.counts?.email||0)+(r.counts?.docs||0),0);$('statMinutes').textContent=Math.round(days.reduce((a,r)=>a+(r.worked||0),0)/60);$('statBreaks').textContent=days.reduce((a,r)=>a+(r.breaks||[]).length,0);$('statOT').textContent=shifts.reduce((a,s)=>a+(+s.overtime||0),0)+' h';const entries=Object.entries(data.shifts).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,12);$('history').innerHTML=entries.length?entries.map(([d,s])=>`<div class="listitem"><div><b>${d}</b><div class="tiny">${s.note||''}</div></div><div style="text-align:right"><b>${getShiftLabel(s)}</b>${s.overtime?`<div class="tiny" style="color:#ffda8a">+${s.overtime} h overtime</div>`:''}</div></div>`).join(''):'<div class="tiny muted">Nu există ture salvate.</div>'}
+let pendingBreakDuration=0;
+function startBreak(seconds,kind){clearInterval(breakInterval);breakRemain=seconds;breakStarted=Date.now();breakKind=kind;const el=kind==='main'?'breakTimer':'shortBreakTimer';const update=()=>{ $(el).textContent=`${pad(Math.floor(breakRemain/60))}:${pad(breakRemain%60)}`};update();breakInterval=setInterval(()=>{breakRemain--;update();if(breakRemain<=0){clearInterval(breakInterval);breakInterval=null;finishBreak()}},1000);$('breakStatus').textContent=`Pauză de ${Math.round(seconds/60)} minute în desfășurare.`}
+function finishBreak(){const elapsed=Math.max(1,Math.round((Date.now()-breakStarted)/60000));const r=dayRecord(selectedDate);r.breaks.push({kind:breakKind,minutes:elapsed});save();$('breakStatus').textContent='Pauză încheiată · '+elapsed+' min';renderBreaks()}
+function stopBreak(){if(!breakInterval)return;clearInterval(breakInterval);breakInterval=null;finishBreak()}
+$('mainBreak').onclick=()=>startBreak(3600,'principală');$('stopBreak').onclick=stopBreak;
+document.querySelectorAll('[data-break]').forEach(b=>b.onclick=()=>startBreak(+b.dataset.break*60,'scurtă'));
+$('endShortBreak').onclick=stopBreak;
+function renderBreaks(){const r=dayRecord(selectedDate),arr=r.breaks||[],total=arr.reduce((a,b)=>a+b.minutes,0);$('breakTotal').textContent=total+' min';$('breakLog').innerHTML=arr.length?arr.map(b=>`${b.kind}: ${b.minutes} min`).join('<br>'):'Nicio pauză înregistrată astăzi.'}
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ritm-date.json';a.click();URL.revokeObjectURL(url)};
+$('clearData').onclick=()=>{if(confirm('Ștergi toate turele, statisticile și datele salvate?')){localStorage.removeItem('ritmData');data={shifts:{},days:{},history:[]};renderCalendar();renderStats();renderProgress()}};
+function init(){const d=new Date();$('headerDate').textContent=d.toLocaleDateString('ro-RO',{day:'numeric',month:'short'});$('greeting').textContent=d.getHours()<12?'Bună dimineața!':d.getHours()<18?'Bună ziua!':'Bună seara!';if(data.shifts[todayISO()])$('todayShift').textContent=getShiftLabel(data.shifts[todayISO()]);$('shiftDate').value=selectedDate;renderCalendar();selectDate(selectedDate);renderStats();renderProgress();renderBreaks();setType('chat')}
+init();
+</script>
+</body></html>
